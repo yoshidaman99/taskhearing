@@ -1,0 +1,12 @@
+module TaskHearingStyle
+import QtQuick.Controls.Basic auto
+Dialog 6.0 Dialog.qml
+ComboBox 6.0 ComboBox.qml
+ToolTip 6.0 ToolTip.qml
+TextField 6.0 TextField.qml
+TextArea 6.0 TextArea.qml
+Switch 6.0 Switch.qml
+CheckBox 6.0 CheckBox.qml
+ToolButton 6.0 ToolButton.qml
+ScrollBar 6.0 ScrollBar.qml
+RadioButton 6.0 RadioButton.qml

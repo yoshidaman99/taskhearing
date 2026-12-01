@@ -1,0 +1,3 @@
+model,set,WER_%,WER_no_fillers_%,fair_WER_%,slang_recall_%,speed_x_realtime,vram_MiB,load_s,audio_min,baseline_vram_MiB,note
+whisper-turbo-q8,read,26.38,26.38,14.94,21.4,22.0,1305,2.5,3.4,2099,
+whisper-turbo-q8+prompt,read,23.62,23.62,13.79,50.0,21.9,1436,1.5,3.4,2029,

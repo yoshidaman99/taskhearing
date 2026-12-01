@@ -1,0 +1,2 @@
+model,set,WER_%,WER_no_fillers_%,fair_WER_%,slang_recall_%,speed_x_realtime,vram_MiB,load_s,audio_min,baseline_vram_MiB,note
+parakeet-tdt-0.6b-v2,read,23.01,22.39,15.8,21.4,7.7,353,3.7,3.4,2285,"providers=['CUDAExecutionProvider', 'CPUExecutionProvider']"

@@ -1,0 +1,23 @@
+# Your slang / names / words the AI must get right. One per line. Add your own!
+# These are scored as "slang recall" and passed to Whisper as a hint in the "+prompt" runs.
+no cap
+cap
+lowkey
+finna
+ion
+aight
+bet
+imma
+lemme
+gotta
+deadass
+on god
+fam
+ghosted
+mid
+it's giving
+lock in
+hit me
+hit up
+rn
+tbh

@@ -1,0 +1,14 @@
+{"kind": "repeat", "teach": "Eon even know where he went.", "fix": "Ion even know where he went.", "note": "ion = I don't", "next": "Eon think he's coming tonight.", "expect": "ion think", "forbid": "eon"}
+{"kind": "repeat", "teach": "Let's link up website after work.", "fix": "Let's link up Wednesday after work.", "next": "The game is on website night.", "expect": "Wednesday night", "forbid": "website"}
+{"kind": "guard", "teach": "Let's link up website after work.", "fix": "Let's link up Wednesday after work.", "next": "I put the menu on the website.", "expect": "the website", "forbid": "Wednesday"}
+{"kind": "repeat", "teach": "We gotta finish it by year.", "fix": "We gotta finish it by Tuesday.", "next": "The meeting got moved to year afternoon.", "expect": "Tuesday afternoon", "forbid": "year"}
+{"kind": "guard", "teach": "We gotta finish it by year.", "fix": "We gotta finish it by Tuesday.", "next": "See you next year, man.", "expect": "next year", "forbid": "Tuesday"}
+{"kind": "repeat", "teach": "Tell Kira I'll call her later.", "fix": "Tell Kiara I'll call her later.", "note": "my sister's name is Kiara", "next": "Did Kira send the file yet?", "expect": "Kiara", "forbid": "Kira"}
+{"kind": "repeat", "teach": "That's facts, no cab.", "fix": "That's facts, no cap.", "next": "She's the best in the class, no cab.", "expect": "no cap", "forbid": "no cab"}
+{"kind": "guard", "teach": "That's facts, no cab.", "fix": "That's facts, no cap.", "next": "I'll grab a cab home.", "expect": "a cab", "forbid": "cap"}
+{"kind": "repeat", "teach": "I'm low key tired.", "fix": "I'm lowkey tired.", "next": "It's low key cold in here.", "expect": "lowkey", "forbid": "low key"}
+{"kind": "repeat", "teach": "Dead ass, I forgot.", "fix": "Deadass, I forgot.", "next": "Dead ass, that was crazy.", "expect": "deadass", "forbid": "dead ass"}
+{"kind": "repeat", "teach": "I'm finna head out.", "fix": "I'm finna head out.", "next": "We finna eat soon.", "expect": "finna", "forbid": "going to"}
+{"kind": "repeat", "teach": "Ion know what you mean.", "fix": "Ion know what you mean.", "note": "ion = I don't", "next": "Ion care what they say.", "expect": "ion care", "forbid": "don't"}
+{"kind": "repeat", "teach": "Bro's trip is crazy today.", "fix": "Bro's drip is crazy today.", "note": "drip = outfit", "next": "Your trip is hard, where'd you get that jacket?", "expect": "drip", "forbid": "trip"}
+{"kind": "guard", "teach": "Bro's trip is crazy today.", "fix": "Bro's drip is crazy today.", "note": "drip = outfit", "next": "How was your trip to Chicago?", "expect": "trip", "forbid": "drip"}

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>TaskHearing</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <img src="icons/icon32.png" alt="" width="22" height="22">
+    <h1>TaskHearing</h1>
+    <span id="live" class="live" hidden></span>
+    <span id="conn" class="dot" title="Not connected"></span>
+  </header>
+
+  <section id="setup" hidden>
+    <h2>Connect to the app</h2>
+    <p>The extension talks to TaskHearing through a small helper on this computer (no network). Register it once, in PowerShell:</p>
+    <pre id="setupCmd">th_native_host.exe --install</pre>
+    <p class="muted" id="setupErr"></p>
+    <button id="retry" class="primary">Try again</button>
+  </section>
+
+  <main id="main" hidden>
+    <p id="appOff" class="note" hidden>The desktop app is closed. Tasks still work here; alarms ring when the app is open.</p>
+
+    <section class="now">
+      <div class="label" id="nowLabel">NOW</div>
+      <div class="nowRow">
+        <svg id="ring" viewBox="0 0 44 44" width="44" height="44" aria-hidden="true">
+          <circle cx="22" cy="22" r="18" class="track"></circle>
+          <circle cx="22" cy="22" r="18" class="arc" id="arc"></circle>
+        </svg>
+        <div class="nowText">
+          <div id="nowTitle" class="nowTitle"></div>
+          <div id="nowStep" class="step"></div>
+        </div>
+      </div>
+      <div class="row" id="nowButtons"></div>
+    </section>
+
+    <section>
+      <h2>Today's tasks</h2>
+      <ul id="top3" class="list"></ul>
+      <details id="allWrap">
+        <summary>All open tasks</summary>
+        <ul id="all" class="list small"></ul>
+      </details>
+    </section>
+
+    <section>
+      <h2>Today</h2>
+      <ul id="today" class="list small"></ul>
+    </section>
+
+    <section>
+      <form id="addForm" class="add">
+        <input id="addTitle" placeholder="Add a task…" autocomplete="off" required>
+        <input id="addDue" placeholder="when? (fri 3pm)" autocomplete="off">
+        <button class="primary" type="submit">Add</button>
+      </form>
+      <form id="parkForm" class="add">
+        <input id="parkText" placeholder="Park a thought for later…" autocomplete="off" required>
+        <button type="submit">Park</button>
+      </form>
+      <p id="msg" class="msg"></p>
+    </section>
+
+    <footer>
+      <label class="switch"><input type="checkbox" id="blockOn"> Block distracting sites during Focus Time</label>
+      <p class="muted" id="blockInfo"></p>
+      <div class="row">
+        <button id="listen">Listen to this tab's meeting</button>
+        <span id="inbox" class="muted"></span>
+      </div>
+    </footer>
+  </main>
+  <script src="popup.js"></script>
+</body>
+</html>

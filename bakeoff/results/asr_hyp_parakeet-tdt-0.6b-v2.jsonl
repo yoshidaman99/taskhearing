@@ -1,0 +1,29 @@
+{"set": "read", "clip": "read_0001.wav", "ref": "Yo, I gotta finish that report by Friday, no cap.", "hyp": "Yo, I got finished the report by Friday, no caps.", "wer": 0.4}
+{"set": "read", "clip": "read_0002.wav", "ref": "Bro, remind me to hit up Marcus about the invoice tomorrow morning.", "hyp": "Bro, remind me to hit up Marcus about the invoice tomorrow morning.", "wer": 0.0}
+{"set": "read", "clip": "read_0003.wav", "ref": "Ion even know why the meeting got pushed, lowkey annoying.", "hyp": "Ion even knows why the meeting got pushed, Loki annoying.", "wer": 0.2}
+{"set": "read", "clip": "read_0004.wav", "ref": "We finna ship the update next week, so lock in.", "hyp": "We finally ship the update next week, so log in.", "wer": 0.2}
+{"set": "read", "clip": "read_0005.wav", "ref": "That presentation was fire, but the numbers lowkey off, gotta double check 'em.", "hyp": "That presentation was fire, but the numbers low-key off. Gonna double-check them.", "wer": 0.308}
+{"set": "read", "clip": "read_0006.wav", "ref": "Aight bet, I'll send the slides over after lunch.", "hyp": "Ain't Pet, I will send the slides over after lunch.", "wer": 0.444}
+{"set": "read", "clip": "read_0007.wav", "ref": "Can you ping Sarah and tell her the deadline's the twenty-third?", "hyp": "Can you ping Sarah and tell her the deadline the twenty third?", "wer": 0.083}
+{"set": "read", "clip": "read_0008.wav", "ref": "Imma need like two hours to knock out the budget stuff.", "hyp": "Emma needs like two hours to knock out the budget stuff.", "wer": 0.182}
+{"set": "read", "clip": "read_0009.wav", "ref": "Lemme circle back on that, I'm kinda swamped rn.", "hyp": "Let me circle back on that. I'm kinda swamped right now.", "wer": 0.444}
+{"set": "read", "clip": "read_0010.wav", "ref": "Don't let me forget to pay the electric bill, it's due on the fifth.", "hyp": "Don't let me forget to pay the electric bill. It's due on the fifth.", "wer": 0.0}
+{"set": "read", "clip": "read_0011.wav", "ref": "Tbh the client's tripping, we already sent 'em the contract twice.", "hyp": "TBH the client tripping we already send them the contract twice.", "wer": 0.273}
+{"set": "read", "clip": "read_0012.wav", "ref": "Ok so the plan is, I do the frontend, you handle the database, and we sync Thursday.", "hyp": "Okay, so the plan is I do the front end, you handle the database, and we sync Thursday.", "wer": 0.176}
+{"set": "read", "clip": "read_0013.wav", "ref": "Nah fam, that's cap, the server ain't been down all week.", "hyp": "Nafam, that cat, the server ain't been down all week.", "wer": 0.364}
+{"set": "read", "clip": "read_0014.wav", "ref": "I'm deadass gonna start the gym tomorrow at six a.m.", "hyp": "That asks I'm gonna start the gym tomorrow at 6am.", "wer": 0.545}
+{"set": "read", "clip": "read_0015.wav", "ref": "Real talk, we need to book the venue before it's gone.", "hyp": "Real talk we need to book the venue before it's gone.", "wer": 0.0}
+{"set": "read", "clip": "read_0017.wav", "ref": "It's giving last minute, but we can still make it work.", "hyp": "It's giving the last minute, but we can still make it to work.", "wer": 0.182}
+{"set": "read", "clip": "read_0018.wav", "ref": "Gotta grab groceries, eggs, milk, and that oat stuff.", "hyp": "Gotta grab the groceries, eggs, milk and the oat stuff.", "wer": 0.222}
+{"set": "read", "clip": "read_0019.wav", "ref": "Put a reminder for my dentist appointment on Monday at ten thirty.", "hyp": "Put a reminder for the dental appointment on Monday at 10:30.", "wer": 0.333}
+{"set": "read", "clip": "read_0020.wav", "ref": "Lowkey I'm tired, but I still gotta answer like forty emails.", "hyp": "Loki I'm tired but I'm still gonna answer like forty mess emails", "wer": 0.364}
+{"set": "read", "clip": "read_0021.wav", "ref": "He said he'd hop on the call at three but he ghosted.", "hyp": "He said he hop on the call at three, but he gaused.", "wer": 0.167}
+{"set": "read", "clip": "read_0022.wav", "ref": "Yeah no, we're not doing that, let's just keep it simple.", "hyp": "Yeah, no, uh we're not doing that. Let's just keep it simple.", "wer": 0.091}
+{"set": "read", "clip": "read_0023.wav", "ref": "Can we move standup to nine fifteen? I got a thing.", "hyp": "Can we move uh stand up to 915? And I've got a thing.", "wer": 0.545}
+{"set": "read", "clip": "read_0024.wav", "ref": "Shoot, I forgot to renew my license, it expires end of the month.", "hyp": "Shoot, I forgot to renew my license, expires end of the month.", "wer": 0.077}
+{"set": "read", "clip": "read_0025.wav", "ref": "Mid idea honestly, but let's test it anyways.", "hyp": "Meat idea, honestly, but let's test it's it anyway", "wer": 0.375}
+{"set": "read", "clip": "read_0026.wav", "ref": "I'm finna call my mom back after this, she been blowing up my phone.", "hyp": "I'm finna call my mom back after uh she been blowing up my phone.", "wer": 0.071}
+{"set": "read", "clip": "read_0027.wav", "ref": "Make sure the team reviews the pull request before Wednesday.", "hyp": "Make sure the team reviews the pull request before web.", "wer": 0.1}
+{"set": "read", "clip": "read_0028.wav", "ref": "On god, if this build breaks again I'm logging off.", "hyp": "Oh god, if this build breaks again, I'm going lug-logging off.", "wer": 0.3}
+{"set": "read", "clip": "read_0029.wav", "ref": "Lemme get a quick sync with design about the new logo.", "hyp": "Let me get a sync a quick sync with design about the new logo.", "wer": 0.364}
+{"set": "read", "clip": "read_0030.wav", "ref": "Send the contract to legal and get it signed by next Tuesday.", "hyp": "Send a contract to Legal and get it signed by next year.", "wer": 0.167}

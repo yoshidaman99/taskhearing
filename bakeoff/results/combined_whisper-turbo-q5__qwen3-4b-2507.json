@@ -1,0 +1,13 @@
+{
+  "asr": "whisper-turbo-q5",
+  "llm": "qwen3-4b-2507",
+  "idle_gpu_used_MiB": 2035,
+  "loaded_MiB": 3490,
+  "peak_under_load_MiB": 3554,
+  "cap_MiB": 4096,
+  "fits_cap": true,
+  "free_left_for_windows_MiB": 555,
+  "asr_calls": 56,
+  "llm_calls": 35,
+  "note": "Two processes here = two CUDA contexts (~300 MiB extra). The final single-process app saves that."
+}

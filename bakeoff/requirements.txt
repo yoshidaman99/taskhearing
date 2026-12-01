@@ -1,0 +1,12 @@
+numpy
+scipy
+soundfile
+sounddevice
+soundcard
+requests
+nvidia-ml-py
+huggingface_hub
+onnx-asr[hub]
+onnxruntime-gpu[cuda,cudnn]
+# Only needed for the 'transformers' candidates (Qwen3-ASR, Granite Speech); ~3 GB with CUDA torch.
+# Installed separately by setup.ps1 -WithTorch.

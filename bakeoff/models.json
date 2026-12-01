@@ -1,0 +1,105 @@
+{
+  "_excluded": "gemma-4-E4B-it: smallest GGUF is 4.7 GB (IQ4_XS), over the 4 GB VRAM cap by itself (checked 2026-11-26).",
+  "_note": "Candidates for the Phase 0 bake-off. 'verified': false means the exact repo/file name came from web roundups and must be confirmed by fetch_models.py --check before downloading. Sizes are approximate download sizes.",
+  "tools": {
+    "llama.cpp": {
+      "github": "ggml-org/llama.cpp",
+      "asset_patterns": [["llama-b", "bin-win-cuda-12.4-x64.zip", "!cudart"], ["cudart-llama-bin-win-cuda-12.4-x64.zip"]],
+      "approx_mb": 550
+    },
+    "whisper.cpp": {
+      "github": "ggml-org/whisper.cpp",
+      "asset_patterns": [["whisper-bin-win-cuda-12.4", "x64.zip"]],
+      "approx_mb": 450
+    }
+  },
+  "asr": [
+    {
+      "id": "whisper-turbo-q5",
+      "backend": "whispercpp",
+      "hf_repo": "ggerganov/whisper.cpp",
+      "file": "ggml-large-v3-turbo-q5_0.bin",
+      "approx_mb": 547,
+      "c_plus_plus_runtime": "whisper.cpp",
+      "verified": true
+    },
+    {
+      "id": "whisper-turbo-q8",
+      "backend": "whispercpp",
+      "hf_repo": "ggerganov/whisper.cpp",
+      "file": "ggml-large-v3-turbo-q8_0.bin",
+      "approx_mb": 834,
+      "c_plus_plus_runtime": "whisper.cpp",
+      "verified": true
+    },
+    {
+      "id": "parakeet-tdt-0.6b-v2",
+      "backend": "onnx_asr",
+      "onnx_asr_name": "nemo-parakeet-tdt-0.6b-v2",
+      "quantization": "int8",
+      "approx_mb": 670,
+      "c_plus_plus_runtime": "ONNX Runtime / sherpa-onnx",
+      "verified": true
+    },
+    {
+      "id": "parakeet-tdt-0.6b-v3",
+      "backend": "onnx_asr",
+      "onnx_asr_name": "nemo-parakeet-tdt-0.6b-v3",
+      "quantization": "int8",
+      "approx_mb": 670,
+      "c_plus_plus_runtime": "ONNX Runtime / sherpa-onnx",
+      "verified": true
+    },
+    {
+      "id": "qwen3-asr-0.6b",
+      "backend": "transformers",
+      "hf_repo": "Qwen/Qwen3-ASR-0.6B",
+      "approx_mb": 1881,
+      "c_plus_plus_runtime": "unknown - must check before choosing",
+      "verified": false
+    },
+    {
+      "id": "granite-speech-1b",
+      "backend": "transformers",
+      "hf_repo": "ibm-granite/granite-4.0-1b-speech",
+      "approx_mb": 4639,
+      "c_plus_plus_runtime": "unknown - must check before choosing",
+      "verified": false
+    }
+  ],
+  "llm": [
+    {
+      "id": "qwen3-4b-2507",
+      "hf_repo": "unsloth/Qwen3-4B-Instruct-2507-GGUF",
+      "file_pattern": "IQ4_XS.gguf",
+      "approx_mb": 2280,
+      "thinking": false,
+      "verified": true
+    },
+    {
+      "id": "qwen3.5-4b",
+      "hf_repo": "unsloth/Qwen3.5-4B-GGUF",
+      "file_pattern": "IQ4_XS.gguf",
+      "approx_mb": 2477,
+      "thinking": true,
+      "verified": true
+    },
+    {
+      "id": "phi-4-mini",
+      "hf_repo": "unsloth/Phi-4-mini-instruct-GGUF",
+      "file_pattern": "Q4_K_M.gguf",
+      "approx_mb": 2490,
+      "thinking": false,
+      "verified": true
+    },
+    {
+      "id": "qwen3-1.7b",
+      "hf_repo": "unsloth/Qwen3-1.7B-GGUF",
+      "file_pattern": "Q5_K_M.gguf",
+      "approx_mb": 1260,
+      "thinking": true,
+      "verified": true,
+      "_note": "Safe-profile fallback."
+    }
+  ]
+}

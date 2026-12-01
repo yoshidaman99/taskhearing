@@ -1,0 +1,60 @@
+# Build output and installers
+build/
+dist/
+out/
+*.obj
+*.pdb
+*.ilk
+compile_commands.json
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Large model weights (download them; see README "Get the models")
+models/train/
+*.gguf
+*.safetensors
+bakeoff/models/
+!bakeoff/models/download_plan.json
+
+# Bake-off runtimes and private data
+bakeoff/tools/
+bakeoff/data/read/
+bakeoff/data/_rejected/
+bakeoff/data/read_progress.txt
+bakeoff/results/*.log
+
+# Third-party downloads and builds (fetched by hand; see README)
+third_party/_dl/
+third_party/qt/
+third_party/qt_install.log
+third_party/onnxruntime/
+third_party/directml/
+third_party/engine/
+third_party/src/
+third_party/dfn3_src/
+
+# Local recordings and user data
+recordings/
+*.db
+*.db-wal
+*.db-shm
+*.key
+
+# Internal review logs
+PERFECT/
+
+# Hugging Face download caches
+.cache/
+
+# Editors and OS
+.vs/
+.vscode/
+.idea/
+*.user
+Thumbs.db
+Desktop.ini
+.DS_Store
