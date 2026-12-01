@@ -17,6 +17,14 @@
 ; Also: Windows Firewall rules that block all network traffic, in and out, for every TaskHearing
 ; program (the app itself never needs the network). Removed again on uninstall.
 
+;   TaskHearing-Setup-<ver>-web.exe  /DWEB_MODELS: the program and the small audio models; Setup
+;                                  downloads Whisper and Qwen from Hugging Face (~4.4 GB) and
+;                                  checks each file's SHA-256 before installing it. Fits a GitHub
+;                                  release (2 GB per file). The downloads are Setup's only network use.
+
+#ifdef WEB_MODELS
+  #define WITH_MODELS
+#endif
 #ifndef AppVersion
   #define AppVersion "0.0.0"
 #endif
@@ -42,7 +50,9 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0.19041
 OutputDir={#Root}\dist
-#ifdef WITH_MODELS
+#ifdef WEB_MODELS
+OutputBaseFilename=TaskHearing-Setup-{#AppVersion}-web
+#elif defined(WITH_MODELS)
 OutputBaseFilename=TaskHearing-Setup-{#AppVersion}
 ; Windows can't run a Setup.exe over ~4.2 GB, and this one is ~4.8 GB: the models go in
 ; TaskHearing-Setup-<ver>-1.bin next to it. Setup asks for that file if it is missing and installs
@@ -63,9 +73,16 @@ CloseApplications=yes
 RestartApplications=no
 WizardStyle=modern
 SetupLogging=yes
+#ifdef WEB_MODELS
+; The downloaded models, so Windows' free-space check counts them.
+ExtraDiskSpaceRequired=4400000000
+#endif
 
 [Messages]
-#ifdef WITH_MODELS
+#ifdef WEB_MODELS
+WelcomeLabel2=This installs TaskHearing and downloads the speech and language models it needs from Hugging Face (about 4.4 GB, less if you already have them).%n%nEach file is checked before it is installed. After that, TaskHearing never uses the network.
+FinishedLabel=TaskHearing is installed, with its models.
+#elif defined(WITH_MODELS)
 WelcomeLabel2=This installs TaskHearing and the speech and language models it needs (about 4 GB).%n%nEverything is in this one file: nothing is downloaded.
 FinishedLabel=TaskHearing is installed, with its models.
 #else
@@ -101,7 +118,11 @@ Source: "{#Root}\models\speaker\wespeaker_en_voxceleb_resnet34_LM.onnx"; DestDir
 Source: "{#Root}\models\vision\face_detection_yunet_2023mar.onnx"; DestDir: "{app}\models\vision"; Flags: ignoreversion
 Source: "{#Root}\models\vision\face_landmarks.onnx"; DestDir: "{app}\models\vision"; Flags: ignoreversion
 Source: "{#Root}\models\MODEL-LICENSES.md"; DestDir: "{app}\models"; Flags: ignoreversion
-#ifdef WITH_MODELS
+#ifdef WEB_MODELS
+; The small audio models are inside; Whisper and Qwen were downloaded to {tmp} by the download page
+; (only those missing or damaged here), so a model left out of the download is simply kept.
+#include Root + "\build\installer\models_files_web.iss"
+#elif defined(WITH_MODELS)
 ; The root models (already compressed: stored as they are). build_installer.ps1 writes this list
 ; with each file's SHA-256, so Setup can tell a good copy from a missing or damaged one.
 #include Root + "\build\installer\models_files.iss"
@@ -113,6 +134,9 @@ Name: "{autodesktop}\TaskHearing"; Filename: "{app}\TaskHearing.exe"; Tasks: des
 
 [Tasks]
 Name: "desktopicon"; Description: "Desktop shortcut"; Flags: unchecked
+#ifdef WEB_MODELS
+Name: "safemodel"; Description: "Also download the smaller fallback model, Qwen3-1.7B (1.3 GB; for GPUs with less than 6 GB of memory)"
+#endif
 
 [Run]
 Filename: "{app}\TaskHearing.exe"; Description: "Start TaskHearing"; Flags: nowait postinstall skipifsilent runasoriginaluser
@@ -242,6 +266,11 @@ begin
     Rel := Copy(Lines[I], Sp + 2, Length(Lines[I]));
     F := ModelsDir('') + '\' + Rel;
     WizardForm.StatusLabel.Caption := 'Checking ' + Rel;
+#ifdef WEB_MODELS
+    // The fallback model is optional in the web installer.
+    if (not FileExists(F)) and (Pos('qwen3-1.7b', Rel) = 1) and not WizardIsTaskSelected('safemodel') then
+      continue;
+#endif
     if not FileExists(F) then
     begin
       Report := Report + 'MISSING  ' + Rel + #13#10;
@@ -263,6 +292,49 @@ begin
     Report := Format('PROBLEM  %d of %d files do not match', [Bad, Bad + Checked]) + #13#10 + Report +
       'Run TaskHearing-Setup.exe again: it replaces them.' + #13#10;
   Result := Bad = 0;
+end;
+#endif
+
+#ifdef WEB_MODELS
+var
+  DownloadPage: TDownloadWizardPage;
+
+procedure InitializeWizard;
+begin
+  DownloadPage := CreateDownloadPage('Downloading the models',
+    'From Hugging Face. Each file is checked (SHA-256) before it is installed.', nil);
+end;
+
+// Queue one model unless a good copy is already installed (same check as the full Setup).
+procedure AddModel(Rel, Url, Sha: String);
+begin
+  if NeedModel(Rel, Sha) then DownloadPage.Add(Url, ExtractFileName(Rel), Sha)
+  else Log('No download needed: ' + Rel);
+end;
+
+function NextButtonClick(CurPageID: Integer): Boolean;
+begin
+  Result := True;
+  if CurPageID <> wpReady then exit;
+  DownloadPage.Clear;
+  // build_installer.ps1 writes the AddModel calls (URL + SHA-256 for each model).
+  #include Root + "\build\installer\models_downloads_web.iss"
+  DownloadPage.Show;
+  try
+    try
+      DownloadPage.Download;  // raises if a download fails or its SHA-256 is wrong
+    except
+      if DownloadPage.AbortedByUser then
+        Log('Download cancelled')
+      else
+        SuppressibleMsgBox('A model could not be downloaded: ' + AddPeriod(GetExceptionMessage) + #13#10#13#10 +
+          'Check the internet connection and press Install again. Nothing has been installed yet.',
+          mbCriticalError, MB_OK, IDOK);
+      Result := False;
+    end;
+  finally
+    DownloadPage.Hide;
+  end;
 end;
 #endif
 
