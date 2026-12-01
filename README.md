@@ -10,7 +10,7 @@ TaskHearing hears your microphone ("Me") and your computer's sound ("Them"), suc
 
 ## Download
 
-**[⬇ TaskHearing-Setup-0.9.6-web.exe](https://github.com/yoshidaman99/taskhearing/releases/latest)** (505 MB, Windows 10/11 64-bit, NVIDIA RTX 30/40 GPU)
+**[⬇ TaskHearing-Setup-0.9.6-web.exe](https://github.com/yoshidaman99/taskhearing/releases/latest)** (571 MB, Windows 10/11 64-bit, NVIDIA RTX 20/30/40/50 GPU)
 
 1. Run the installer. If Windows says "Windows protected your PC", click **More info**, then **Run anyway** (the installer isn't code-signed).
 2. Setup downloads the AI models from Hugging Face (about 3 GB) and checks each one before installing it.
@@ -75,7 +75,8 @@ Your data lives in `%LOCALAPPDATA%\TaskHearing`. Uninstalling the app leaves it 
 | | Minimum | Tested on |
 |---|---|---|
 | Windows | Windows 10 64-bit (Windows 11 to capture one app's sound only) | Windows 11 |
-| GPU | NVIDIA GPU with CUDA and about 4 GB free video memory | RTX 3050 6 GB |
+| GPU | NVIDIA RTX 20, 30, 40 or 50-series with about 4 GB free video memory; driver 580 or newer | RTX 3050 6 GB |
+| CPU | AVX2: Intel Core 4th gen (2013) or newer, any AMD Ryzen | Intel Core i5-12450H |
 | RAM | 16 GB | 16 GB |
 | Disk | About 25 GB to build (Qt, CUDA build, models) | |
 
@@ -116,7 +117,7 @@ This takes a while the first time. You should see the tests pass and `Built: ...
 | ONNX Runtime 1.24.4 + DirectML 1.15.4 | 0.3 GB | `third_party\onnxruntime`, `third_party\directml` |
 | Qt 6.8.3 LTS (the desktop app's UI) | 2 GB | `third_party\qt` |
 
-Then `-Build` compiles the GPU engine once (20–40 minutes) and the app. The small audio, voice and face models (40 MB) and SQLite3 Multiple Ciphers are already in the repo.
+Then `-Build` compiles the GPU engine once (about 1 hour) and the app. The small audio, voice and face models (40 MB) and SQLite3 Multiple Ciphers are already in the repo.
 
 **Make it lighter:**
 
@@ -128,7 +129,7 @@ Then `-Build` compiles the GPU engine once (20–40 minutes) and the app. The sm
 
 Leave out `-Build` to only download. Build later with `.\third_party\build_engine_deps.ps1`, then `.\build.ps1`.
 
-The engine build targets RTX 30-series cards (`sm_86`) and CUDA v13.4. For another card or CUDA version, first edit `CMAKE_CUDA_ARCHITECTURES` in `third_party\engine_deps\CMakeLists.txt` and the CUDA path in `third_party\build_engine_deps.ps1`.
+The engine is built to run on other PCs: CUDA code for RTX 20, 30, 40 and 50 cards, and the AVX2 CPU baseline. It needs CUDA v13.4 to build. To build faster for your card alone, set `CMAKE_CUDA_ARCHITECTURES` in `third_party\engine_deps\CMakeLists.txt` to just your card (for example `86` for RTX 30). For another CUDA version, edit the path in `third_party\build_engine_deps.ps1`.
 
 ### 3. Start TaskHearing
 
@@ -247,7 +248,7 @@ A new adapter goes live only if it scores at least as well as the current one on
 Needs [Inno Setup 6](https://jrsoftware.org/isinfo.php).
 
 ```powershell
-.\installer\build_installer.ps1 -Web      # dist\TaskHearing-Setup-<ver>-web.exe (505 MB; downloads the models during Setup)
+.\installer\build_installer.ps1 -Web      # dist\TaskHearing-Setup-<ver>-web.exe (571 MB; downloads the models during Setup)
 .\installer\build_installer.ps1           # dist\TaskHearing-Setup-<ver>.exe + -1.bin (app + models, 4.8 GB, works offline)
 .\installer\build_installer.ps1 -AppOnly  # dist\TaskHearing-Update-<ver>.exe (app only, about 490 MB)
 ```

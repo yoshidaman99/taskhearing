@@ -9,12 +9,22 @@ project(th_engine_deps C CXX)
 
 set(BUILD_SHARED_LIBS ON CACHE BOOL "" FORCE)
 
-# ggml: CUDA for the RTX 3050 (sm_86) only, CPU backend tuned to this CPU.
+# ggml, portable so one installer runs on other PCs:
+# - CPU: the AVX2 baseline (Intel Haswell 2013+, every AMD Ryzen), not tuned to the build PC.
+#   No AVX-VNNI or AVX-512: those would crash ("illegal instruction") on CPUs without them.
+# - CUDA: real code for RTX 20 (sm_75), 30 (sm_86), 40 (sm_89) and 50 (sm_120), plus sm_120 PTX
+#   so newer cards can compile it on first run. CUDA 13 dropped GTX 10-series and older.
 set(GGML_CUDA ON CACHE BOOL "" FORCE)
-set(GGML_NATIVE ON CACHE BOOL "" FORCE)
+set(GGML_NATIVE OFF CACHE BOOL "" FORCE)
+foreach(opt GGML_SSE42 GGML_AVX GGML_AVX2 GGML_BMI2 GGML_FMA GGML_F16C)
+  set(${opt} ON CACHE BOOL "" FORCE)
+endforeach()
+foreach(opt GGML_AVX_VNNI GGML_AVX512 GGML_AVX512_VBMI GGML_AVX512_VNNI GGML_AVX512_BF16 GGML_AMX_TILE GGML_AMX_INT8 GGML_AMX_BF16)
+  set(${opt} OFF CACHE BOOL "" FORCE)
+endforeach()
 set(GGML_RPC OFF CACHE BOOL "" FORCE)
 set(GGML_BACKEND_DL OFF CACHE BOOL "" FORCE)
-set(CMAKE_CUDA_ARCHITECTURES 86 CACHE STRING "" FORCE)
+set(CMAKE_CUDA_ARCHITECTURES "75-real;86-real;89-real;120-real;120-virtual" CACHE STRING "" FORCE)
 
 # llama.cpp: library only.
 set(LLAMA_BUILD_COMMON OFF CACHE BOOL "" FORCE)

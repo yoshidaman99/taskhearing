@@ -39,6 +39,7 @@ third_party/qt_install.log
 third_party/onnxruntime/
 third_party/directml/
 third_party/engine/
+third_party/engine_*/
 third_party/src/
 third_party/dfn3_src/
 
