@@ -63,3 +63,6 @@ PERFECT/
 Thumbs.db
 Desktop.ini
 .DS_Store
+
+# aqtinstall writes this next to wherever it runs
+aqtinstall.log
