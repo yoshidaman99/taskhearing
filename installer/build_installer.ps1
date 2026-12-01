@@ -5,7 +5,7 @@
 #   TaskHearing-Update-<ver>.exe   the program only, for a PC that already has the models
 #
 #   .\installer\build_installer.ps1                 the Setup (build the release first: .\build.ps1)
-#   TaskHearing-Setup-<ver>-web.exe  the program + small models; Setup downloads Whisper and Qwen
+#   TaskHearing-Setup-<ver>-web-auto.exe the program + small models; Setup downloads Whisper and Qwen
 #                                  (SHA-256 checked). One file under 2 GB, for GitHub releases
 #
 #   .\installer\build_installer.ps1 -AppOnly        just the Update
@@ -96,7 +96,7 @@ if ($Web) {
     }
     [IO.File]::WriteAllLines("$gen\models_files_web.iss", [string[]]$webFiles)
     [IO.File]::WriteAllLines("$gen\models_downloads_web.iss", [string[]]$downloads)
-    $out = "TaskHearing-Setup-$Version-web.exe"
+    $out = "TaskHearing-Setup-$Version-web-auto.exe"
     Remove-Item "$root\dist\$out" -ErrorAction SilentlyContinue
     & $iscc /Q @defs '/DWEB_MODELS' "$PSScriptRoot\TaskHearing.iss"
     if ($LASTEXITCODE) { exit $LASTEXITCODE }

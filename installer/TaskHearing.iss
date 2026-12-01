@@ -17,7 +17,7 @@
 ; Also: Windows Firewall rules that block all network traffic, in and out, for every TaskHearing
 ; program (the app itself never needs the network). Removed again on uninstall.
 
-;   TaskHearing-Setup-<ver>-web.exe  /DWEB_MODELS: the program and the small audio models; Setup
+;   TaskHearing-Setup-<ver>-web-auto.exe /DWEB_MODELS: the program and the small audio models; Setup
 ;                                  downloads Whisper and Qwen from Hugging Face (~4.4 GB) and
 ;                                  checks each file's SHA-256 before installing it. Fits a GitHub
 ;                                  release (2 GB per file). The downloads are Setup's only network use.
@@ -57,7 +57,7 @@ ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0.19041
 OutputDir={#Root}\dist
 #ifdef WEB_MODELS
-OutputBaseFilename=TaskHearing-Setup-{#AppVersion}-web
+OutputBaseFilename=TaskHearing-Setup-{#AppVersion}-web-auto
 #elif defined(WITH_MODELS)
 OutputBaseFilename=TaskHearing-Setup-{#AppVersion}
 ; Windows can't run a Setup.exe over ~4.2 GB, and this one is ~4.8 GB: the models go in

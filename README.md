@@ -10,7 +10,7 @@ TaskHearing hears your microphone ("Me") and your computer's sound ("Them"), suc
 
 ## Download
 
-**[⬇ TaskHearing-Setup-0.9.6-web.exe](https://github.com/yoshidaman99/taskhearing/releases/latest)** (577 MB, Windows 10/11 64-bit, NVIDIA, AMD or Intel GPU)
+**[⬇ TaskHearing-Setup-0.9.6-web-auto.exe](https://github.com/yoshidaman99/taskhearing/releases/latest)** (577 MB, Windows 10/11 64-bit, NVIDIA, AMD or Intel GPU)
 
 1. Run the installer. If Windows says "Windows protected your PC", click **More info**, then **Run anyway** (the installer isn't code-signed).
 2. Setup looks at your graphics card and installs the right GPU engine. The **Ready to Install** page shows which one:
@@ -260,7 +260,7 @@ A new adapter goes live only if it scores at least as well as the current one on
 Needs [Inno Setup 6](https://jrsoftware.org/isinfo.php), the CUDA build (`.\build.ps1`) and the Vulkan engine (`.\third_party\build_engine_deps.ps1 -Vulkan`). Every installer carries both engines and installs the one that fits the PC.
 
 ```powershell
-.\installer\build_installer.ps1 -Web      # dist\TaskHearing-Setup-<ver>-web.exe (577 MB; downloads the models during Setup)
+.\installer\build_installer.ps1 -Web      # dist\TaskHearing-Setup-<ver>-web-auto.exe (577 MB; downloads the models during Setup)
 .\installer\build_installer.ps1           # dist\TaskHearing-Setup-<ver>.exe + -1.bin (app + models, 4.8 GB, works offline)
 .\installer\build_installer.ps1 -AppOnly  # dist\TaskHearing-Update-<ver>.exe (app only, about 490 MB)
 ```
