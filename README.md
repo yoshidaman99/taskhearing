@@ -8,6 +8,16 @@ TaskHearing hears your microphone ("Me") and your computer's sound ("Them"), suc
 
 > **Status:** version 0.9.6, a working personal project. It is built and tested on one Windows 11 PC with an NVIDIA RTX 3050 (6 GB). Expect rough edges on other hardware.
 
+## Download
+
+**[⬇ TaskHearing-Setup-0.9.6-web.exe](https://github.com/yoshidaman99/taskhearing/releases/latest)** (505 MB, Windows 10/11 64-bit, NVIDIA RTX 30/40 GPU)
+
+1. Run the installer. If Windows says "Windows protected your PC", click **More info**, then **Run anyway** (the installer isn't code-signed).
+2. Setup downloads the AI models from Hugging Face (about 3 GB) and checks each one before installing it.
+3. Start **TaskHearing** from the Start menu.
+
+Want to build it yourself instead? See [Quick start](#quick-start-build-and-run).
+
 ---
 
 ## Contents
@@ -237,9 +247,12 @@ A new adapter goes live only if it scores at least as well as the current one on
 Needs [Inno Setup 6](https://jrsoftware.org/isinfo.php).
 
 ```powershell
-.\installer\build_installer.ps1           # dist\TaskHearing-Setup-<ver>.exe + -1.bin (app + models)
+.\installer\build_installer.ps1 -Web      # dist\TaskHearing-Setup-<ver>-web.exe (505 MB; downloads the models during Setup)
+.\installer\build_installer.ps1           # dist\TaskHearing-Setup-<ver>.exe + -1.bin (app + models, 4.8 GB, works offline)
 .\installer\build_installer.ps1 -AppOnly  # dist\TaskHearing-Update-<ver>.exe (app only, about 490 MB)
 ```
+
+The web installer is the one on the Releases page: GitHub allows at most 2 GB per file.
 
 Keep `Setup.exe` and its `-1.bin` file together. Setup installs into Program Files (admin) so it can add the firewall rules. Updates never touch your data folder.
 
