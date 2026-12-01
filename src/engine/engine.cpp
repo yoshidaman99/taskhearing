@@ -22,7 +22,12 @@ struct ModelSpec {
 const ModelSpec kWhisper{"Whisper large-v3-turbo q5_0", "whisper-turbo-q5/ggml-large-v3-turbo-q5_0.bin", 900, false};
 const ModelSpec kQwenMax{"Qwen3.5-4B IQ4_XS", "qwen3.5-4b/Qwen3.5-4B-IQ4_XS.gguf", 2500, true};
 const ModelSpec kQwenSafe{"Qwen3-1.7B Q5_K_M", "qwen3-1.7b/Qwen3-1.7B-Q5_K_M.gguf", 1700, true};
-constexpr double kCudaContextMb = 300;
+constexpr double kGpuContextMb = 300;  // CUDA context; Vulkan's is smaller, so this is safe for both
+// Setup installs one of two GPU engines (same API, so the app runs on either): CUDA for NVIDIA
+// RTX/GTX 16 with driver 580+, Vulkan for everything else. Which one is here shows in the log.
+constexpr const char* kNoGpu =
+    "No GPU found for the AI models. NVIDIA needs driver 580 or newer; AMD and Intel need a current "
+    "graphics driver. If you changed graphics cards, run TaskHearing Setup again.";
 
 // Library logs go to a file (they are very chatty); only errors reach the console.
 std::FILE* g_log = nullptr;
@@ -59,15 +64,16 @@ bool Engine::start(const EngineConfig& cfg, const Log& log, std::string& error) 
 
     const VramInfo before = vram_.read();
     if (before.device_total_mb <= 0) {
-        error = "No CUDA GPU found (is the NVIDIA driver installed?)";
+        error = kNoGpu;
         return false;
     }
-    log(fmt("NVIDIA GPU: %.0f MB free of %.0f MB before loading", before.device_free_mb, before.device_total_mb));
+    log(fmt("GPU: %.0f MB free of %.0f MB before loading", before.device_free_mb, before.device_total_mb));
+    log("GPU engine: " + vram_.backend() + " on " + vram_.device());
 
     // Pick the profile.
     const ModelSpec* llm_spec = nullptr;
-    const double need_max = kCudaContextMb + kWhisper.est_mb + kQwenMax.est_mb;
-    const double need_safe = kCudaContextMb + kWhisper.est_mb + kQwenSafe.est_mb;
+    const double need_max = kGpuContextMb + kWhisper.est_mb + kQwenMax.est_mb;
+    const double need_safe = kGpuContextMb + kWhisper.est_mb + kQwenSafe.est_mb;
     switch (cfg.profile) {
         case Profile::Max:
             llm_spec = &kQwenMax;

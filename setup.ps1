@@ -2,13 +2,14 @@
 #
 #   .\setup.ps1                 Models + libraries (about 6.5 GB of downloads)
 #   .\setup.ps1 -Build          ...then build the GPU engine and the app (needs VS 2022 + CUDA)
+#   .\setup.ps1 -Build -Vulkan  ...the same for AMD or Intel GPUs (needs VS 2022 + the Vulkan SDK)
 #   .\setup.ps1 -ModelsOnly     Just the three AI models (about 4.3 GB)
 #   .\setup.ps1 -NoSafeModel    Skip Qwen3-1.7B, the fallback for GPUs under 6 GB (saves 1.3 GB)
 #   .\setup.ps1 -NoQt           Skip Qt (2 GB): builds the tools and tests, not TaskHearing.exe
 #
 # Safe to run again: anything already there is skipped, and a broken download resumes.
 # Downloads come only from Hugging Face, GitHub, NuGet and the Qt mirrors. Nothing is uploaded.
-param([switch]$Build, [switch]$ModelsOnly, [switch]$NoSafeModel, [switch]$NoQt)
+param([switch]$Build, [switch]$Vulkan, [switch]$ModelsOnly, [switch]$NoSafeModel, [switch]$NoQt)
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 $root = $PSScriptRoot
@@ -99,12 +100,17 @@ if (-not $NoQt) {
 
 # --- 3. Build (optional) ------------------------------------------------------------------------
 if ($Build) {
-    if (-not (Test-Path "$tp\engine\include\llama.h")) {
-        Step 'GPU engine: llama.cpp + whisper.cpp with CUDA (20-40 minutes, once)'
+    if ($Vulkan) {
+        if (-not (Test-Path "$tp\engine_vulkan\include\llama.h")) {
+            Step 'GPU engine: llama.cpp + whisper.cpp with Vulkan (about 20 minutes, once)'
+            & "$tp\build_engine_deps.ps1" -Vulkan
+        }
+    } elseif (-not (Test-Path "$tp\engine\include\llama.h")) {
+        Step 'GPU engine: llama.cpp + whisper.cpp with CUDA (1-2 hours, once)'
         & "$tp\build_engine_deps.ps1"
     }
     Step 'TaskHearing + tests'
-    & "$root\build.ps1"
+    & "$root\build.ps1" -Vulkan:$Vulkan
     if ($LASTEXITCODE) { exit $LASTEXITCODE }
 } else {
     Write-Host "`nDownloads done. Next: .\setup.ps1 -Build  (or .\third_party\build_engine_deps.ps1, then .\build.ps1)" -ForegroundColor Green

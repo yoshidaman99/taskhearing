@@ -1,7 +1,8 @@
 # One-time build of the GPU engine dependencies: llama.cpp + whisper.cpp sharing ONE ggml
-# (llama.cpp's copy, a superset of whisper's), so both run in one process on one CUDA context.
+# (llama.cpp's copy, a superset of whisper's), so both run in one process on one GPU context.
 #
-# Built by build_engine_deps.ps1 and installed to third_party/engine (include/, lib/, bin/).
+# Built by build_engine_deps.ps1 and installed to third_party/engine (CUDA, NVIDIA) or
+# third_party/engine_vulkan (-Vulkan: AMD, Intel Arc, any Vulkan 1.2 GPU). Each has include/, lib/, bin/.
 # Every network feature is off: no curl, no OpenSSL, no model downloads, no RPC.
 
 cmake_minimum_required(VERSION 3.25)
@@ -14,7 +15,15 @@ set(BUILD_SHARED_LIBS ON CACHE BOOL "" FORCE)
 #   No AVX-VNNI or AVX-512: those would crash ("illegal instruction") on CPUs without them.
 # - CUDA: real code for RTX 20 (sm_75), 30 (sm_86), 40 (sm_89) and 50 (sm_120), plus sm_120 PTX
 #   so newer cards can compile it on first run. CUDA 13 dropped GTX 10-series and older.
-set(GGML_CUDA ON CACHE BOOL "" FORCE)
+# - Vulkan (TH_GPU=vulkan): one build for every vendor; shaders are compiled to SPIR-V at build time.
+set(TH_GPU "cuda" CACHE STRING "GPU backend: cuda or vulkan")
+if(TH_GPU STREQUAL "vulkan")
+  set(GGML_VULKAN ON CACHE BOOL "" FORCE)
+  set(GGML_CUDA OFF CACHE BOOL "" FORCE)
+else()
+  set(GGML_CUDA ON CACHE BOOL "" FORCE)
+  set(GGML_VULKAN OFF CACHE BOOL "" FORCE)
+endif()
 set(GGML_NATIVE OFF CACHE BOOL "" FORCE)
 foreach(opt GGML_SSE42 GGML_AVX GGML_AVX2 GGML_BMI2 GGML_FMA GGML_F16C)
   set(${opt} ON CACHE BOOL "" FORCE)

@@ -22,6 +22,11 @@
 ;                                  checks each file's SHA-256 before installing it. Fits a GitHub
 ;                                  release (2 GB per file). The downloads are Setup's only network use.
 
+; Every variant carries two GPU engines (ggml + llama.cpp + whisper.cpp DLLs, same API) and
+; installs the one that fits this PC (UseCuda below): CUDA for an NVIDIA RTX or GTX 16 card with
+; driver 580 or newer, Vulkan for everything else (AMD Radeon, Intel Arc, older NVIDIA). Override
+; with /GPU=cuda or /GPU=vulkan on the Setup command line.
+
 #ifdef WEB_MODELS
   #define WITH_MODELS
 #endif
@@ -32,6 +37,7 @@
   #define Root ".."
 #endif
 #define Build Root + "\build\release"
+#define Vk Root + "\third_party\engine_vulkan\bin"
 
 [Setup]
 AppId={{6F1E3B52-7C1D-4A8E-9B57-2D4C8E1A0F31}
@@ -89,11 +95,24 @@ FinishedLabel=TaskHearing is installed, with its models.
 FinishedLabel=TaskHearing is updated.%n%nThis update has no models in it: on a new PC, or if TaskHearing says the models are missing, run TaskHearing-Setup.exe instead.
 #endif
 
+[InstallDelete]
+; The GPU card changed since the last install: drop the other engine's DLLs.
+Type: files; Name: "{app}\ggml-cuda.dll"; Check: not UseCuda
+Type: files; Name: "{app}\cu*64_13.dll"; Check: not UseCuda
+Type: files; Name: "{app}\ggml-vulkan.dll"; Check: UseCuda
+
 [Files]
-; The program: exe, Qt, CUDA/ggml and ONNX runtimes, QML. Build leftovers and Qt's debugging and
-; network plugins are left out.
+; The program: exe, Qt, ONNX runtimes, QML. Build leftovers and Qt's debugging and network plugins
+; are left out, and so is the GPU engine (next).
 Source: "{#Build}\src\app\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs; \
-  Excludes: "\.qt,\.rcc,\CMakeFiles,\TaskHearing_autogen,\meta_types,\qmltypes,\qmltooling,\tls,\networkinformation,*.exp,*.lib,*.pdb,*.ilk,*.cmake,*.cpp,\com.taskhearing.bridge.json"
+  Excludes: "\.qt,\.rcc,\CMakeFiles,\TaskHearing_autogen,\meta_types,\qmltypes,\qmltooling,\tls,\networkinformation,*.exp,*.lib,*.pdb,*.ilk,*.cmake,*.cpp,\com.taskhearing.bridge.json,\ggml*.dll,\llama.dll,\whisper.dll,\parakeet.dll,\cu*64_13.dll"
+; The GPU engine: one of two DLL sets with the same API, picked for this PC by UseCuda.
+Source: "{#Build}\src\app\ggml*.dll"; DestDir: "{app}"; Flags: ignoreversion; Check: UseCuda
+Source: "{#Build}\src\app\llama.dll"; DestDir: "{app}"; Flags: ignoreversion; Check: UseCuda
+Source: "{#Build}\src\app\whisper.dll"; DestDir: "{app}"; Flags: ignoreversion; Check: UseCuda
+Source: "{#Build}\src\app\parakeet.dll"; DestDir: "{app}"; Flags: ignoreversion; Check: UseCuda
+Source: "{#Build}\src\app\cu*64_13.dll"; DestDir: "{app}"; Flags: ignoreversion; Check: UseCuda
+Source: "{#Vk}\*.dll"; DestDir: "{app}"; Flags: ignoreversion; Check: not UseCuda
 ; Command-line tools (support, training): next to the app so they share its DLLs.
 Source: "{#Build}\src\tools\th_db.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#Build}\src\tools\th_train.exe"; DestDir: "{app}"; Flags: ignoreversion
@@ -197,6 +216,90 @@ begin
     Netsh('advfirewall firewall add rule name="' + RulePrefix + '(out) ' + P[I] + '" dir=out action=block program="' + Exe + '" enable=yes profile=any');
     Netsh('advfirewall firewall add rule name="' + RulePrefix + '(in) ' + P[I] + '" dir=in action=block program="' + Exe + '" enable=yes profile=any');
   end;
+end;
+
+var
+  GpuChecked, GpuCuda: Boolean;
+  GpuWhy: String;
+
+// The NVIDIA driver version from Windows' DriverVersion: 32.0.15.8180 -> 58180 (581.80).
+function NvidiaDriver(const V: String): Integer;
+var
+  P: TArrayOfString;
+  Last: String;
+begin
+  Result := 0;
+  P := StringSplit(V, ['.'], stAll);
+  if GetArrayLength(P) <> 4 then exit;
+  Last := P[3];
+  while Length(Last) < 4 do Last := '0' + Last;
+  Result := StrToIntDef(Copy(P[2], Length(P[2]), 1) + Last, 0);
+end;
+
+// CUDA (the faster engine) only where it runs: an NVIDIA RTX or GTX 16 card (Turing or newer;
+// CUDA 13 has nothing for older ones) with driver 580 or newer. Everything else gets Vulkan.
+function UseCuda: Boolean;
+var
+  Locator, Wmi, Items, Item: Variant;
+  I, Ver: Integer;
+  Name, Pnp, Drv, Forced, Seen: String;
+begin
+  if GpuChecked then begin Result := GpuCuda; exit; end;
+  GpuChecked := True;
+  GpuCuda := False;
+  Forced := Lowercase(ExpandConstant('{param:GPU|}'));
+  if (Forced = 'cuda') or (Forced = 'vulkan') then
+  begin
+    GpuCuda := Forced = 'cuda';
+    GpuWhy := 'chosen on the command line (/GPU=' + Forced + ')';
+  end else
+  begin
+    Seen := '';
+    try
+      Locator := CreateOleObject('WbemScripting.SWbemLocator');
+      Wmi := Locator.ConnectServer('.', 'root\CIMV2');
+      Items := Wmi.ExecQuery('SELECT Name, PNPDeviceID, DriverVersion FROM Win32_VideoController');
+      for I := 0 to Items.Count - 1 do
+      begin
+        Item := Items.ItemIndex(I);
+        Name := Item.Name;
+        Pnp := Item.PNPDeviceID;
+        Pnp := Uppercase(Pnp);
+        Drv := Item.DriverVersion;
+        Log('GPU found: ' + Name + ' | ' + Pnp + ' | driver ' + Drv);
+        if Seen = '' then Seen := Name else Seen := Seen + ', ' + Name;
+        if Pos('VEN_10DE', Pnp) = 0 then continue;  // not NVIDIA
+        Ver := NvidiaDriver(Drv);
+        if (Pos('RTX', Uppercase(Name)) = 0) and (Pos('GTX 16', Uppercase(Name)) = 0) then
+          GpuWhy := Name + ' is older than CUDA 13 supports'
+        else if Ver < 58000 then
+          GpuWhy := Format('%s has driver %d.%.2d; CUDA needs 580 or newer', [Name, Ver div 100, Ver mod 100])
+        else
+        begin
+          GpuCuda := True;
+          GpuWhy := Name;
+          break;
+        end;
+      end;
+    except
+      Log('GPU check failed: ' + GetExceptionMessage);
+    end;
+    if (not GpuCuda) and (GpuWhy = '') then
+      if Seen = '' then GpuWhy := 'no graphics card found' else GpuWhy := Seen;
+  end;
+  if GpuCuda then Log('GPU engine: CUDA, ' + GpuWhy) else Log('GPU engine: Vulkan, ' + GpuWhy);
+  Result := GpuCuda;
+end;
+
+function UpdateReadyMemo(Space, NewLine, MemoUserInfoInfo, MemoDirInfo, MemoTypeInfo,
+  MemoComponentsInfo, MemoGroupInfo, MemoTasksInfo: String): String;
+var
+  Engine: String;
+begin
+  if UseCuda then Engine := 'NVIDIA CUDA' else Engine := 'Vulkan (AMD, Intel and other graphics cards)';
+  Result := MemoDirInfo + NewLine + NewLine +
+    'GPU engine:' + NewLine + Space + Engine + NewLine + Space + GpuWhy;
+  if MemoTasksInfo <> '' then Result := Result + NewLine + NewLine + MemoTasksInfo;
 end;
 
 function ModelsDir(Param: String): String;

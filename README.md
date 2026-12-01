@@ -6,15 +6,20 @@
 
 TaskHearing hears your microphone ("Me") and your computer's sound ("Them"), such as a video call. It turns speech into text with Whisper, cleans each line with a small local language model called **Laya**, and suggests tasks with due dates. You accept or reject each one. On top of that sit focus tools built for people with ADHD: a Top 3 for the day, a focus timer, a parking lot for stray thoughts and gentle reminders.
 
-> **Status:** version 0.9.6, a working personal project. It is built and tested on one Windows 11 PC with an NVIDIA RTX 3050 (6 GB). Expect rough edges on other hardware.
+> **Status:** version 0.9.6, a working personal project. It is built and tested on one Windows 11 PC with an NVIDIA RTX 3050 (6 GB), with both GPU engines (CUDA and Vulkan). AMD and Intel graphics cards are supported through Vulkan but untested on real AMD or Intel hardware. Expect rough edges on other hardware.
 
 ## Download
 
-**[⬇ TaskHearing-Setup-0.9.6-web.exe](https://github.com/yoshidaman99/taskhearing/releases/latest)** (571 MB, Windows 10/11 64-bit, NVIDIA RTX 20/30/40/50 GPU)
+**[⬇ TaskHearing-Setup-0.9.6-web.exe](https://github.com/yoshidaman99/taskhearing/releases/latest)** (577 MB, Windows 10/11 64-bit, NVIDIA, AMD or Intel GPU)
 
 1. Run the installer. If Windows says "Windows protected your PC", click **More info**, then **Run anyway** (the installer isn't code-signed).
-2. Setup downloads the AI models from Hugging Face (about 3 GB) and checks each one before installing it.
-3. Start **TaskHearing** from the Start menu.
+2. Setup looks at your graphics card and installs the right GPU engine. The **Ready to Install** page shows which one:
+   - **NVIDIA CUDA** for an NVIDIA RTX or GTX 16-series card with driver 580 or newer.
+   - **Vulkan** for everything else: AMD Radeon (RX 400/500 such as the RX 580, and newer), Intel Arc, and older NVIDIA cards.
+3. Setup downloads the AI models from Hugging Face (about 3 GB) and checks each one before installing it.
+4. Start **TaskHearing** from the Start menu.
+
+Changed your graphics card? Run Setup again and it swaps the engine. To pick one yourself, start Setup from a terminal with `/GPU=cuda` or `/GPU=vulkan`.
 
 Want to build it yourself instead? See [Quick start](#quick-start-build-and-run).
 
@@ -75,7 +80,7 @@ Your data lives in `%LOCALAPPDATA%\TaskHearing`. Uninstalling the app leaves it 
 | | Minimum | Tested on |
 |---|---|---|
 | Windows | Windows 10 64-bit (Windows 11 to capture one app's sound only) | Windows 11 |
-| GPU | NVIDIA RTX 20, 30, 40 or 50-series with about 4 GB free video memory; driver 580 or newer | RTX 3050 6 GB |
+| GPU | About 4 GB free video memory, and one of: NVIDIA RTX 20/30/40/50 or GTX 16 with driver 580 or newer (CUDA); AMD Radeon RX 400 series or newer, Intel Arc, or another GPU with a Vulkan 1.2 driver (Vulkan). 4 GB cards such as some RX 580s run the smaller Qwen3-1.7B. | RTX 3050 6 GB, CUDA and Vulkan |
 | CPU | AVX2: Intel Core 4th gen (2013) or newer, any AMD Ryzen | Intel Core i5-12450H |
 | RAM | 16 GB | 16 GB |
 | Disk | About 25 GB to build (Qt, CUDA build, models) | |
@@ -85,7 +90,8 @@ Without a GPU you can still use tasks, calendar and focus tools: start the app w
 **To build from source you also need:**
 
 - [Visual Studio 2022 Build Tools](https://visualstudio.microsoft.com/downloads/) with the **Desktop development with C++** workload (gives MSVC, CMake and Ninja)
-- [CUDA Toolkit](https://developer.nvidia.com/cuda-downloads) (the build script looks for v13.4; edit `third_party/build_engine_deps.ps1` for another version)
+- For an NVIDIA GPU: the [CUDA Toolkit](https://developer.nvidia.com/cuda-downloads) (the build script looks for v13.4; edit `third_party/build_engine_deps.ps1` for another version)
+- For an AMD or Intel GPU: the [Vulkan SDK](https://vulkan.lunarg.com/sdk/home#windows) (`winget install KhronosGroup.VulkanSDK`)
 - Python 3.10 or newer (only for installing Qt, the Python tests and training)
 - Git
 
@@ -106,7 +112,13 @@ cd taskhearing
 .\setup.ps1 -Build
 ```
 
-This takes a while the first time. You should see the tests pass and `Built: ...\build\release\src\app\TaskHearing.exe` at the end.
+With an AMD or Intel GPU, build the Vulkan engine instead:
+
+```powershell
+.\setup.ps1 -Build -Vulkan
+```
+
+This takes a while the first time. You should see the tests pass and `Built: ...\build\release\src\app\TaskHearing.exe` at the end (`build\release-vulkan\...` with `-Vulkan`).
 
 | What it downloads | Size | Goes to |
 |---|---|---|
@@ -117,7 +129,7 @@ This takes a while the first time. You should see the tests pass and `Built: ...
 | ONNX Runtime 1.24.4 + DirectML 1.15.4 | 0.3 GB | `third_party\onnxruntime`, `third_party\directml` |
 | Qt 6.8.3 LTS (the desktop app's UI) | 2 GB | `third_party\qt` |
 
-Then `-Build` compiles the GPU engine once (about 1 hour) and the app. The small audio, voice and face models (40 MB) and SQLite3 Multiple Ciphers are already in the repo.
+Then `-Build` compiles the GPU engine once (about 1 hour for CUDA, 15 minutes for Vulkan) and the app. The small audio, voice and face models (40 MB) and SQLite3 Multiple Ciphers are already in the repo.
 
 **Make it lighter:**
 
@@ -127,9 +139,9 @@ Then `-Build` compiles the GPU engine once (about 1 hour) and the app. The small
 | `-NoQt` | Qt (2 GB). You get the command-line tools and tests, not the desktop app. |
 | `-ModelsOnly` | Everything but the three AI models. |
 
-Leave out `-Build` to only download. Build later with `.\third_party\build_engine_deps.ps1`, then `.\build.ps1`.
+Leave out `-Build` to only download. Build later with `.\third_party\build_engine_deps.ps1`, then `.\build.ps1` (add `-Vulkan` to both for AMD or Intel).
 
-The engine is built to run on other PCs: CUDA code for RTX 20, 30, 40 and 50 cards, and the AVX2 CPU baseline. It needs CUDA v13.4 to build. To build faster for your card alone, set `CMAKE_CUDA_ARCHITECTURES` in `third_party\engine_deps\CMakeLists.txt` to just your card (for example `86` for RTX 30). For another CUDA version, edit the path in `third_party\build_engine_deps.ps1`.
+The engine is built to run on other PCs: CUDA code for RTX 20, 30, 40 and 50 cards (or Vulkan shaders for any vendor), and the AVX2 CPU baseline. The app code is the same for both engines: only the DLLs next to the exe differ. It needs CUDA v13.4 to build. To build faster for your card alone, set `CMAKE_CUDA_ARCHITECTURES` in `third_party\engine_deps\CMakeLists.txt` to just your card (for example `86` for RTX 30). For another CUDA version, edit the path in `third_party\build_engine_deps.ps1`.
 
 ### 3. Start TaskHearing
 
@@ -245,10 +257,10 @@ A new adapter goes live only if it scores at least as well as the current one on
 
 ## Make an installer
 
-Needs [Inno Setup 6](https://jrsoftware.org/isinfo.php).
+Needs [Inno Setup 6](https://jrsoftware.org/isinfo.php), the CUDA build (`.\build.ps1`) and the Vulkan engine (`.\third_party\build_engine_deps.ps1 -Vulkan`). Every installer carries both engines and installs the one that fits the PC.
 
 ```powershell
-.\installer\build_installer.ps1 -Web      # dist\TaskHearing-Setup-<ver>-web.exe (571 MB; downloads the models during Setup)
+.\installer\build_installer.ps1 -Web      # dist\TaskHearing-Setup-<ver>-web.exe (577 MB; downloads the models during Setup)
 .\installer\build_installer.ps1           # dist\TaskHearing-Setup-<ver>.exe + -1.bin (app + models, 4.8 GB, works offline)
 .\installer\build_installer.ps1 -AppOnly  # dist\TaskHearing-Update-<ver>.exe (app only, about 490 MB)
 ```
@@ -262,7 +274,10 @@ Keep `Setup.exe` and its `-1.bin` file together. Setup installs into Program Fil
 | What you see | What to do |
 |---|---|
 | `Visual Studio C++ build tools not found.` | Install Visual Studio 2022 Build Tools with the **Desktop development with C++** workload. |
-| `GPU engine skipped: run third_party/build_engine_deps.ps1 first` | Run `.\setup.ps1 -Build`. |
+| `GPU engine skipped: run third_party/build_engine_deps.ps1 first` | Run `.\setup.ps1 -Build` (add `-Vulkan` for AMD or Intel). |
+| `No GPU found for the AI models` | Update your graphics driver (NVIDIA needs 580 or newer). If you changed graphics cards since installing, run Setup again so it installs the matching engine. |
+| `Vulkan SDK not found` when building | `winget install KhronosGroup.VulkanSDK`, then open a new terminal. |
+| The first start on an AMD or Intel GPU is slow | Vulkan compiles its shaders on the first run (about a minute). Later starts are fast. |
 | `TaskHearing.exe skipped: Qt 6.8 not found in third_party/qt` | Run `.\setup.ps1` without `-NoQt`. |
 | `Download failed` or `has the wrong size` | Run `.\setup.ps1` again. It resumes the download. |
 | The compiler runs out of heap | `build.ps1` already uses 2 jobs. Close other programs and run it again. |
@@ -279,7 +294,7 @@ Keep `Setup.exe` and its `-1.bin` file together. Setup installs into Program Fil
 ```
 src/
   audio/      Mic and speaker capture (WASAPI), resampling, speech detection, noise removal, echo guard
-  engine/     Whisper + Qwen on one shared CUDA build, GPU scheduler, memory budget
+  engine/     Whisper + Qwen on one shared ggml (CUDA or Vulkan), GPU scheduler, memory budget
   laya/       Encrypted database, line store, Laya cleanup and correction memory
   tasks/      Task extraction, plain-words dates, repeats, planner, alarms, .ics
   focus/      Top 3, focus sessions, Break it down, streaks, end of day, summaries

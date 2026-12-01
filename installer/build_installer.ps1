@@ -12,6 +12,9 @@
 #   .\installer\build_installer.ps1 -Web            just the web installer
 #   .\installer\build_installer.ps1 -WithTrain      Setup also carries the training base (8.8 GB)
 #   .\installer\build_installer.ps1 -Version 0.9.2  override the version from CMakeLists.txt
+#
+# Every installer carries both GPU engines and installs the one that fits the PC (see TaskHearing.iss):
+# the CUDA build in build\release plus third_party\engine_vulkan (.\third_party\build_engine_deps.ps1 -Vulkan).
 param([switch]$AppOnly, [switch]$Web, [switch]$WithTrain, [string]$Version)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
@@ -23,6 +26,10 @@ if (-not $Version) {
     $Version = $m.Matches[0].Groups[1].Value
 }
 if (-not (Test-Path "$root\build\release\src\app\TaskHearing.exe")) { throw 'Build the release first: .\build.ps1' }
+if (-not (Test-Path "$root\build\release\src\app\ggml-cuda.dll")) { throw 'build\release has no CUDA engine: build it with the CUDA engine (.\build.ps1)' }
+if (-not (Test-Path "$root\third_party\engine_vulkan\bin\ggml-vulkan.dll")) {
+    throw 'The Vulkan engine (for AMD/Intel PCs) is missing: .\third_party\build_engine_deps.ps1 -Vulkan'
+}
 New-Item -ItemType Directory -Force "$root\dist" | Out-Null
 $defs = @("/DAppVersion=$Version", "/DRoot=$root")
 
@@ -89,16 +96,17 @@ if ($Web) {
     }
     [IO.File]::WriteAllLines("$gen\models_files_web.iss", [string[]]$webFiles)
     [IO.File]::WriteAllLines("$gen\models_downloads_web.iss", [string[]]$downloads)
-    Remove-Item "$root\dist\TaskHearing-Setup-$Version-web.exe" -ErrorAction SilentlyContinue
+    $out = "TaskHearing-Setup-$Version-web.exe"
+    Remove-Item "$root\dist\$out" -ErrorAction SilentlyContinue
     & $iscc /Q @defs '/DWEB_MODELS' "$PSScriptRoot\TaskHearing.iss"
     if ($LASTEXITCODE) { exit $LASTEXITCODE }
-    $size = (Get-Item "$root\dist\TaskHearing-Setup-$Version-web.exe").Length / 1MB
-    Write-Host ("dist\TaskHearing-Setup-$Version-web.exe ({0:N0} MB; downloads the models while installing)" -f $size)
+    $size = (Get-Item "$root\dist\$out").Length / 1MB
+    Write-Host ("dist\$out ({0:N0} MB; downloads the models while installing)" -f $size)
     return
 }
 
 Remove-Item "$root\dist\TaskHearing-Setup-$Version.exe", "$root\dist\TaskHearing-Setup-$Version-*.bin" -ErrorAction SilentlyContinue
 & $iscc /Q @defs '/DWITH_MODELS' "$PSScriptRoot\TaskHearing.iss"
 if ($LASTEXITCODE) { exit $LASTEXITCODE }
-$size = (Get-ChildItem "$root\dist\TaskHearing-Setup-$Version*" | Measure-Object Length -Sum).Sum / 1GB
+$size = (Get-ChildItem "$root\dist\TaskHearing-Setup-$Version.exe", "$root\dist\TaskHearing-Setup-$Version-*.bin" | Measure-Object Length -Sum).Sum / 1GB
 Write-Host ("dist\TaskHearing-Setup-$Version.exe + its -1.bin ({0:N1} GB with the models): keep them together" -f $size)
