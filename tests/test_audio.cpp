@@ -320,7 +320,14 @@ static std::vector<float> through_room(const std::vector<float>& far, int delay_
 static void test_echo_guard() {
     std::printf("echo guard\n");
     const auto far = load16k(std::filesystem::path(TH_TEST_DATA) / "meeting.wav", 0.08f);     // the other side
-    const auto me = load16k(std::filesystem::path(TH_DATA_DIR) / "read" / "read_0002.wav", 0.08f);  // you
+    // "You": a private recording, not in the public repo. Skipped like the Silero and DeepFilterNet
+    // real-speech checks when it is missing; tests/echo_test.py covers the guard end to end.
+    const auto me_path = std::filesystem::path(TH_DATA_DIR) / "read" / "read_0002.wav";
+    if (!std::filesystem::exists(me_path)) {
+        std::printf("  (skipped: %s not found)\n", me_path.string().c_str());
+        return;
+    }
+    const auto me = load16k(me_path, 0.08f);
     CHECK(!far.empty() && !me.empty(), "test audio missing");
     if (far.empty() || me.empty()) return;
 

@@ -44,6 +44,12 @@ def level(x, rms):
     return x * (rms / np.sqrt(np.mean(x ** 2)))
 
 
+READ = os.path.join(ROOT, "bakeoff", "data", "read")
+if not all(os.path.exists(os.path.join(READ, f)) for f in ("read_0002.wav", "read_0003.wav", "read_0002.txt", "read_0003.txt")):
+    # Your own recordings (bakeoff/record.py) are not in the public repo.
+    print(f"SKIP: needs read_0002 and read_0003 (.wav + .txt) in {READ}. Record them with: python bakeoff\\record.py read")
+    sys.exit(0)
+
 meeting = level(read(os.path.join(ROOT, "tests", "data", "meeting.wav")), 0.08)
 you1 = level(read(os.path.join(ROOT, "bakeoff", "data", "read", "read_0002.wav")), 0.08)  # over the meeting
 you2 = level(read(os.path.join(ROOT, "bakeoff", "data", "read", "read_0003.wav")), 0.08)  # alone, after it

@@ -13,8 +13,13 @@ __pycache__/
 .venv/
 venv/
 
-# Large model weights (download them; see README "Get the models")
+# Large model weights (setup.ps1 downloads them)
 models/train/
+models/whisper-turbo-q5/
+models/qwen3.5-4b/
+models/qwen3-1.7b/
+*.part
+.venv-setup/
 *.gguf
 *.safetensors
 bakeoff/models/

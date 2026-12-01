@@ -138,6 +138,8 @@ def download(catalog: dict, plan: dict, ids: list[str]) -> None:
 
 
 def main() -> None:
+    # The plan uses ✓ / ✗; a Windows code page (cp1252) can't print them when output is piped.
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")  # type: ignore[attr-defined]
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--download", nargs="+", metavar="ID")

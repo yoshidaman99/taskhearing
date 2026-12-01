@@ -75,12 +75,12 @@ Without a GPU you can still use tasks, calendar and focus tools: start the app w
 
 - [Visual Studio 2022 Build Tools](https://visualstudio.microsoft.com/downloads/) with the **Desktop development with C++** workload (gives MSVC, CMake and Ninja)
 - [CUDA Toolkit](https://developer.nvidia.com/cuda-downloads) (the build script looks for v13.4; edit `third_party/build_engine_deps.ps1` for another version)
-- Python 3.12 (for the model download script, tests and training)
+- Python 3.10 or newer (only for installing Qt, the Python tests and training)
 - Git
 
 ## Quick start: build and run
 
-Run these in PowerShell from the repo folder. Large files (Qt, models, runtimes) are not in Git, so the first build fetches them.
+The repo itself is small (about 60 MB). The big pieces are not in Git. `setup.ps1` downloads only what the app needs, puts each piece in the right folder, and skips anything you already have. If a download breaks, run it again and it picks up where it stopped.
 
 ### 1. Get the code
 
@@ -89,51 +89,38 @@ git clone https://github.com/yoshidaman99/taskhearing.git
 cd taskhearing
 ```
 
-### 2. Set up Python and download the AI models
+### 2. Download everything and build
 
 ```powershell
-.\bakeoff\setup.ps1
-.\bakeoff\.venv\Scripts\python.exe bakeoff\fetch_models.py --download whisper-turbo-q5 qwen3.5-4b qwen3-1.7b
+.\setup.ps1 -Build
 ```
 
-This puts Whisper large-v3-turbo (547 MB) and Qwen3.5-4B (about 2.4 GB) in `bakeoff\models\`. Qwen3-1.7B is the smaller fallback model for GPUs with less memory. Run `fetch_models.py --check` first to see sizes without downloading.
+This takes a while the first time. You should see the tests pass and `Built: ...\build\release\src\app\TaskHearing.exe` at the end.
 
-### 3. Get the C++ libraries
-
-Put each one in `third_party\` as shown:
-
-| Library | Where it goes | How |
+| What it downloads | Size | Goes to |
 |---|---|---|
-| llama.cpp tag `b12738` | `third_party\src\llama.cpp` | `git clone --branch b12738 https://github.com/ggml-org/llama.cpp third_party\src\llama.cpp` |
-| whisper.cpp tag `b5907` | `third_party\src\whisper.cpp` | `git clone --branch b5907 https://github.com/ggml-org/whisper.cpp third_party\src\whisper.cpp` |
-| ONNX Runtime 1.24.4 (DirectML) | `third_party\onnxruntime` | Download the NuGet package [Microsoft.ML.OnnxRuntime.DirectML](https://www.nuget.org/packages/Microsoft.ML.OnnxRuntime.DirectML) 1.24.4, rename `.nupkg` to `.zip`, unzip here |
-| DirectML 1.15.4 | `third_party\directml` | Same with [Microsoft.AI.DirectML](https://www.nuget.org/packages/Microsoft.AI.DirectML) 1.15.4 |
-| Qt 6.8.3 LTS (about 2 GB) | `third_party\qt` | Command below |
+| Whisper large-v3-turbo q5_0 (speech to text) | 0.6 GB | `models\whisper-turbo-q5` |
+| Qwen3.5-4B IQ4_XS (Laya and the task organizer) | 2.5 GB | `models\qwen3.5-4b` |
+| Qwen3-1.7B Q5_K_M (fallback for smaller GPUs) | 1.3 GB | `models\qwen3-1.7b` |
+| llama.cpp `b12738` + whisper.cpp `b5907` source | 0.1 GB | `third_party\src` |
+| ONNX Runtime 1.24.4 + DirectML 1.15.4 | 0.3 GB | `third_party\onnxruntime`, `third_party\directml` |
+| Qt 6.8.3 LTS (the desktop app's UI) | 2 GB | `third_party\qt` |
 
-```powershell
-.\bakeoff\.venv\Scripts\python.exe -m pip install aqtinstall
-.\bakeoff\.venv\Scripts\python.exe -m aqt install-qt windows desktop 6.8.3 win64_msvc2022_64 -O third_party\qt
-```
+Then `-Build` compiles the GPU engine once (20–40 minutes) and the app. The small audio, voice and face models (40 MB) and SQLite3 Multiple Ciphers are already in the repo.
 
-SQLite3 Multiple Ciphers is already in the repo (`third_party\sqlite3mc`). The small audio, voice and face models are in `models\` too.
+**Make it lighter:**
 
-### 4. Build the GPU engine (once)
+| Option | What it skips |
+|---|---|
+| `-NoSafeModel` | Qwen3-1.7B (1.3 GB). Fine with 6 GB of video memory or more. |
+| `-NoQt` | Qt (2 GB). You get the command-line tools and tests, not the desktop app. |
+| `-ModelsOnly` | Everything but the three AI models. |
 
-```powershell
-.\third_party\build_engine_deps.ps1
-```
+Leave out `-Build` to only download. Build later with `.\third_party\build_engine_deps.ps1`, then `.\build.ps1`.
 
-This builds llama.cpp and whisper.cpp with CUDA into `third_party\engine`. It takes 20–40 minutes the first time. It targets the RTX 30-series (`sm_86`); change `CMAKE_CUDA_ARCHITECTURES` in `third_party\engine_deps\CMakeLists.txt` for another card.
+The engine build targets RTX 30-series cards (`sm_86`) and CUDA v13.4. For another card or CUDA version, first edit `CMAKE_CUDA_ARCHITECTURES` in `third_party\engine_deps\CMakeLists.txt` and the CUDA path in `third_party\build_engine_deps.ps1`.
 
-### 5. Build the app and run the tests
-
-```powershell
-.\build.ps1
-```
-
-You should see the tests pass and `Built: ...\build\release\src\app\TaskHearing.exe` at the end.
-
-### 6. Start TaskHearing
+### 3. Start TaskHearing
 
 ```powershell
 .\build\release\src\app\TaskHearing.exe
@@ -231,7 +218,11 @@ Full option lists and measurements are in the [development log](docs/DEVLOG.md).
 TaskHearing never changes the base model. It trains a small add-on (a LoRA adapter, about 40 MB) from your fixes and your Inbox choices.
 
 1. Install training packages in your own Python: `torch` (CUDA), `transformers`, `peft`, `bitsandbytes`, `safetensors`.
-2. Download the Hugging Face (safetensors) version of Qwen3.5-4B from the [Qwen organization](https://huggingface.co/Qwen) into `models\train\Qwen3.5-4B`, then split it so it loads on 16 GB of RAM:
+2. Download [Qwen/Qwen3.5-4B](https://huggingface.co/Qwen/Qwen3.5-4B) (about 9 GB) into `models\train\Qwen3.5-4B`, then split it so it loads on 16 GB of RAM:
+
+   ```powershell
+   hf download Qwen/Qwen3.5-4B --local-dir models\train\Qwen3.5-4B
+   ```
 
    ```powershell
    python trainer\prepare_base.py models\train\Qwen3.5-4B models\train\Qwen3.5-4B-small
@@ -257,11 +248,12 @@ Keep `Setup.exe` and its `-1.bin` file together. Setup installs into Program Fil
 | What you see | What to do |
 |---|---|
 | `Visual Studio C++ build tools not found.` | Install Visual Studio 2022 Build Tools with the **Desktop development with C++** workload. |
-| `GPU engine skipped: run third_party/build_engine_deps.ps1 first` | Do step 4 of the quick start. |
-| `TaskHearing.exe skipped: Qt 6.8 not found in third_party/qt` | Install Qt with the `aqt` command in step 3. |
+| `GPU engine skipped: run third_party/build_engine_deps.ps1 first` | Run `.\setup.ps1 -Build`. |
+| `TaskHearing.exe skipped: Qt 6.8 not found in third_party/qt` | Run `.\setup.ps1` without `-NoQt`. |
+| `Download failed` or `has the wrong size` | Run `.\setup.ps1` again. It resumes the download. |
 | The compiler runs out of heap | `build.ps1` already uses 2 jobs. Close other programs and run it again. |
-| The status line never reaches **Ready** | Check the models are in `bakeoff\models\` and read `%LOCALAPPDATA%\TaskHearing\logs\engine.log`. |
-| Not enough GPU memory | The engine picks a profile by itself (Max, Safe with Qwen3-1.7B, or speech only) to stay under 4 GB. Download `qwen3-1.7b` so Safe is available. To test one by hand: `th_listen --profile safe`. |
+| The status line never reaches **Ready** | Run `.\setup.ps1 -ModelsOnly` to check the models, then read `%LOCALAPPDATA%\TaskHearing\logs\engine.log`. |
+| Not enough GPU memory | The engine picks a profile by itself (Max, Safe with Qwen3-1.7B, or speech only) to stay under 4 GB. Don't use `-NoSafeModel`, so Safe is available. To test one by hand: `th_listen --profile safe`. |
 | "Them" lines come back as "Me" when using speakers | The echo guard handles this. Check with `th_audio_check speakers`. Headphones avoid it fully. |
 | One-app capture does nothing | It needs Windows 11. Use the whole speaker output on Windows 10. |
 | The window closed but the app is still running | It lives in the tray so alarms keep working. Use the tray icon menu to quit. |
@@ -320,7 +312,7 @@ Measured on an RTX 3050: about 1 second from end of speech to cleaned text, 3.9 
 .\build.ps1            # Release build + all C++ unit tests
 .\build.ps1 -Debug     # Debug build with AddressSanitizer
 python tests\bridge_test.py .\build\release\src\app\th_native_host.exe $env:TEMP\th_bridge
-python tests\echo_test.py
+python tests\echo_test.py           # needs your own recordings (python bakeoff\record.py read)
 python tests\netguard_test.py
 python tests\soak.py --minutes 15      # leak and speed check; no option = 8 hours
 ```
